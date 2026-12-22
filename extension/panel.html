@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AI Privacy Shield</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header>
+      <div class="mark" aria-hidden="true">PS</div>
+      <div>
+        <h1>Privacy Shield</h1>
+        <p>Compose privately. Review before sending.</p>
+      </div>
+    </header>
+    <div id="connection" role="status" class="status">Not connected</div>
+    <details id="pairing" open>
+      <summary>Connect local engine</summary>
+      <label for="token">Pairing token from your terminal</label
+      ><input
+        id="token"
+        type="password"
+        autocomplete="off"
+        spellcheck="false"
+      /><button id="connect" class="secondary">Connect</button>
+      <p class="hint">
+        Pairing expires when the panel closes. Start
+        <code>bash run_extension.sh</code> on your computer first.
+      </p>
+    </details>
+    <main>
+      <section>
+        <h2>Private draft</h2>
+        <p class="hint">
+          Only drafts typed here are scanned. The site can see anything in its
+          own message box.
+        </p>
+        <div id="target" class="target">Checking active tab…</div>
+        <label class="sr" for="draft">Private prompt</label
+        ><textarea
+          id="draft"
+          autocorrect="off"
+          autocapitalize="off"
+          placeholder="What would you like the AI to do?"
+          rows="7"
+          spellcheck="false"
+          autocomplete="off"
+        ></textarea>
+        <div class="row">
+          <span id="scanStatus" role="status">Waiting for a draft</span
+          ><button id="clear" class="quiet">Clear</button>
+        </div>
+        <label class="check"
+          ><input type="checkbox" id="reversible" /> Allow local restoration of
+          names, email, phone, organizations and locations</label
+        >
+      </section>
+      <section>
+        <h2>Protected preview</h2>
+        <div id="findings" class="chips"></div>
+        <pre id="preview" tabindex="0">Your protected text appears here.</pre>
+        <p class="hint">
+          Check for missed secrets. Clicking send puts the preview in the
+          website draft immediately.
+        </p>
+        <label class="check"
+          ><input type="checkbox" id="approve" disabled /> I reviewed this text
+          and the active conversation.</label
+        >
+        <button id="send" disabled>Protect &amp; send</button
+        ><button id="copyProtected" class="secondary" disabled>
+          Copy reviewed protected text
+        </button>
+        <p id="sendStatus" class="hint" role="status"></p>
+      </section>
+      <section>
+        <h2>Restore a response</h2>
+        <p class="hint">
+          After the AI finishes, restore matching approved placeholders in this
+          panel only. The mapping lasts up to 15 minutes. Copying exposes
+          restored text to clipboard history.
+        </p>
+        <button id="restore" class="secondary" disabled>
+          Restore latest response
+        </button>
+        <details id="manual">
+          <summary>Or restore pasted response text</summary>
+          <p class="hint">
+            Copy the AI response (including placeholders) and paste it here.
+            This stays in the extension panel.
+          </p>
+          <textarea
+            id="manualResponse"
+            rows="6"
+            spellcheck="false"
+            autocomplete="off"
+            aria-label="AI response text"
+          ></textarea
+          ><button id="restoreManual" class="secondary" disabled>
+            Restore pasted response locally
+          </button>
+        </details>
+        <pre id="restored" tabindex="0" hidden></pre>
+        <button id="copy" class="quiet" hidden>Copy restored response</button>
+        <p id="restoreStatus" role="status" class="hint"></p>
+        <button id="forget" class="quiet">Forget restoration mapping</button>
+      </section>
+    </main>
+    <footer>
+      Experimental · Text only · No guarantee of anonymity. Do not attach
+      confidential files or use the website's native composer for sensitive
+      drafts.
+    </footer>
+    <script src="transport.js"></script>
+    <script src="logic.js"></script>
+    <script src="panel.js"></script>
+  </body>
+</html>
