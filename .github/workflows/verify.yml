@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -28,6 +28,15 @@ jobs:
       - run: bash verify_local.sh
       - run: python -m playwright install --with-deps chromium
       - run: python browser_tests/e2e.py
+      - name: Audit the isolated Fast installation
+        run: |
+          python -m pip install pip-audit==2.10.1
+          pip-audit --path .venv/lib/python3.12/site-packages
+      - name: Measure external synthetic data on the frozen detector
+        if: runner.os == 'Linux'
+        run: |
+          curl --fail --silent --show-error --max-time 60 --retry 2 -o "$RUNNER_TEMP/synth.json" https://raw.githubusercontent.com/data-privacy-stack/presidio-research/2431f15b73607b0018f1dd13b1c03c6432e830d4/data/synth_dataset_v2.json
+          python -m privacyshield.presidio_eval "$RUNNER_TEMP/synth.json"
   security:
     runs-on: ubuntu-latest
     timeout-minutes: 15

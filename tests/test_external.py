@@ -47,3 +47,32 @@ class External(unittest.TestCase):
         e = {"start": 0, "end": 1, "category": "PERSON"}
         with self.assertRaises(ValueError):
             score_external([{"text": "a", "entities": [e, e]}], RulesOnly())
+
+
+class PresidioSelection(unittest.TestCase):
+    def test_deduplicate_retain_negatives_and_exclude_mixed_labels(self):
+        from privacyshield.presidio_eval import select_rows
+
+        label = dict(entity_type="GPE", entity_value="Dallas", start_position=0, end_position=6)
+        valid = {"full_text": "Dallas", "spans": [label]}
+        negative = {"full_text": "Nothing", "spans": []}
+        mixed = {"full_text": "Dallas May", "spans": [label, {"entity_type": "DATE_TIME"}]}
+        rows, summary = select_rows([valid, valid, negative, mixed])
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["entities"][0]["category"], "LOCATION")
+        self.assertEqual(summary, {"duplicates": 1, "unsupported": 1, "negatives": 1})
+        self.assertFalse(rows[1]["entities"])
+
+    def test_conflicting_duplicate_fails(self):
+        from privacyshield.presidio_eval import select_rows
+
+        with self.assertRaises(ValueError):
+            select_rows([dict(full_text="A", spans=[]),
+                         dict(full_text="A", spans=[{"entity_type": "AGE"}])])
+
+    def test_wrong_dataset_fails_before_scoring(self):
+        from pathlib import Path
+        from privacyshield.presidio_eval import load_dataset
+
+        with self.assertRaises(ValueError):
+            load_dataset(Path(__file__))
