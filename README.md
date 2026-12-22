@@ -8,6 +8,12 @@ For example, a recruiter can draft a message for a fictional applicant. The assi
 
 **Use synthetic data while evaluating.** A missed identifier can reach the provider. The extension only handles its own panel. It cannot protect a website's native input, uploads or other tabs. Review every preview, even when the panel reports zero findings.
 
+### What the checks found
+
+On [1,007 examples from a separate synthetic dataset](TEST_REPORT.md#external-synthetic-results), the default Fast mode matched 807 of 1,945 annotated spans exactly (41.5% recall). It covered 58.1% of annotated characters. Street addresses and phone numbers were frequent misses. No passwords or authentication tokens were labeled in this dataset. The browser checks used simulated provider pages. Live compatibility remains unverified.
+
+**Use this build for evaluation.** Keep real credentials, client records and sensitive documents out of prompts. Even a successful scan can leave identifying text visible.
+
 ## Install on macOS
 
 Use a fresh folder and Python 3.12. Keep older project folders intact. Stop any older running bridge with Control+C and disable previous copies of the extension. Do not reuse old pairing keys.
@@ -18,7 +24,7 @@ bash install_on_mac.command
 bash run_extension.sh
 ```
 
-The installer creates a separate virtual environment, installs the bridge and small English model, runs a synthetic self-check and refuses to overwrite an existing environment. Initial installation requires internet access. Runtime scanning uses local inference. The assistant websites still need their usual internet connections.
+The installer creates a separate virtual environment, updates its pip to 26.3.1, installs the bridge and small English model, runs a synthetic self-check and refuses to overwrite an existing environment. Initial installation requires internet access. Runtime scanning uses local inference. The assistant websites still need their usual internet connections.
 
 1. Open `chrome://extensions`, enable Developer mode and click **Load unpacked**. Select this project's **extension** directory.
 2. Refresh already-open ChatGPT, Gemini or Claude tabs. Open the side panel from the extension icon.
@@ -55,6 +61,6 @@ Run one bridge at a time. The optional Streamlit document dashboard has separate
 
 Follow [TEST_REPORT.md](TEST_REPORT.md) for the exact test commands. GitHub Actions can run the workflow manually on Linux and macOS. Check account minutes before starting hosted jobs. No build step imports Node dependencies into the extension.
 
-For a private GitHub copy from the original ZIP, `bash upload_private.sh --check` lists the files staged from the release manifest. With Git and an authenticated GitHub CLI, `bash upload_private.sh` creates a **new private** AI-Privacy-Shield repository in the active account. Check the account with `gh auth status` first. The helper excludes extra local files and will stop if a listed file has changed. It does not update existing repositories. The manifest detects accidental changes and is not a signature.
+The private repository already contains the project. No upload command is needed for installation. To check the contents of a fresh ZIP, `bash upload_private.sh --check` lists the files staged from the release manifest. With Git and an authenticated GitHub CLI, `bash upload_private.sh` creates a **new private** AI-Privacy-Shield repository in the active account. Check the account with `gh auth status` first. The helper excludes extra local files and will stop if a listed file has changed. It does not update existing repositories. The manifest detects accidental changes and is not a signature.
 
-Keep the project private until browser tests, dependency review and publication choices have been resolved.
+Keep the repository private pending improvements to detection, fresh validation, a security review, live provider checks and the owner’s publication decision.

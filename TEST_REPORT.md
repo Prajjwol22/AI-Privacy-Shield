@@ -1,31 +1,94 @@
 # AI Privacy Shield 2.2 RC2 verification
 
-RC2 verification is in progress. The results below were recorded for RC1. The first hosted Linux run passed the Chromium scenarios and found advisories in the Python environment's bundled pip 25.0.1 in a separate security job. RC2 updates pip before dependency installation and adds credential regression cases.
+**22 December 2026** · [Release checks #4](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51200507776) · [tested source](https://github.com/Prajjwol22/AI-Privacy-Shield/commit/28454342ed0a27d8502e5d6ecf8953c6c5a809ba)
 
-**22 December 2026 · Linux x86-64 · Python 3.12.16 · Node 24.24.0**
+This is a private evaluation build. A passing test cannot tell whether an arbitrary prompt is safe to send. The independent synthetic benchmark below shows why manual review is necessary.
 
-The release candidate uses the 2.1 workspace copy as its baseline. The original project folders remain separate. The owner's Mac, browser profile and live conversations were not part of this validation.
-
-## Results
+## Verification results
 
 | Check | Result | Scope |
 | --- | --- | --- |
-| Python unittest | 101 passed, 0 skipped | Rules, spaCy small and large, merged mode, Unicode, malformed and repeated inputs, performance, parser worker, dashboard, CLI, bridge and restore policy |
-| Node test | 52 passed, 0 skipped | Logic, permissions, adapter fixtures, encrypted integration, negative paths and dependency boundary |
-| Synthetic measurements | 536 executions | 134 cases in each of four modes. Errors recorded below |
-| Syntax and dependencies | Passed | Python compile, JavaScript and shell syntax, pip check and fresh Fast installation |
-| Static analysis | 6 low, 0 medium or high | Bandit 1.9.4 on app.py and privacyshield. Four labels or regex patterns flagged as possible passwords. Two subprocess warnings reviewed for fixed Python executable, allowed suffix and no shell |
-| Dependency review | No critical findings identified in checked scope | npm audit returned zero findings. pip-audit 2.10.1 found none for the auditable Fast install. Full environment reported one moderate Pillow advisory |
-| Chromium fixture test | **Blocked at launch** | Chrome for Testing 151.0.7922.34 could not open its process singleton socket in this workspace. No browser assertions completed |
-| Live sites and macOS | **Unverified** | No protected send or response read validated against real ChatGPT, Gemini or Claude. No macOS installation or browser permission prompts verified |
+| Python unittest | 109 passed, 0 skipped | Rules, both spaCy models, combined mode, Unicode, performance, parser workers, Streamlit, CLI, bridge, benchmark selection and restoration |
+| Node test | 52 passed, 0 skipped | Permissions, adapter fixtures, approval, restoration, encrypted loopback integration and error handling |
+| Headless Chromium | 9 scenarios passed | Real unpacked MV3 extension and Rules only bridge, simulated provider pages |
+| Built-in benchmarks | 536 case evaluations per full run | Four modes, 134 regression cases each |
+| External evaluation | 1,007 unique cases per mode | Separately authored Presidio synthetic samples, 1,945 annotated spans |
+| Installer | Fast self-check passed | Fresh Python 3.12 environment, small spaCy model and pip check |
+| Static analysis | 6 low, 0 medium, 0 high | Bandit 1.9.4 scanned app.py and privacyshield. Four possible hardcoded password warnings for labels or patterns and two subprocess warnings reviewed for fixed executable, allowed suffix and no shell |
+| Dependency review | See scope below | npm audit, pip-audit 2.10.1 and pinned model hashes |
+| Live providers | Unverified | No prompt submitted to a live ChatGPT, Gemini or Claude account. No real customer text used |
 
-The integration tests execute the actual panel, adapter, Web Crypto and Python loopback service. They simulate browser tab APIs, editor commands and DOM layout with jsdom. They verify approval invalidation, single-click handling, offline and missing receiver behavior, ordinary text, writing blocks, tables, lists, code, manual fallback and the absence of the test name and password in website-bound messages. These checks do not establish that a real provider accepts those events, that all secret formats are detected, or that a chat was delivered.
+[Linux](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51200507776/job/158142101480) used Ubuntu 26.04.1, Python 3.12.16, spaCy 3.8.21, Node 24.24.0, Playwright 1.66.1 and Chrome for Testing 161.0.8219.4. [The security job](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51200507776/job/158142101503) ran separately on Ubuntu. The [macOS 15 job](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51200507776/job/158142100859) was still waiting for a hosted runner at packaging. Counts above apply to Linux.
 
-The two spaCy model wheels, version 3.8.0, are absent from the PyPI advisory index. Their hashes are pinned in the requirements files. A hash check does not audit model contents. The dashboard's Pillow 13.0.0 advisory is documented in [SECURITY.md](SECURITY.md). No critical vulnerability was identified in the reviewed scope. This is a limited review, without independent penetration testing or security certification.
+The initial Linux workspace could not launch Chromium. GitHub-hosted runners provided browser coverage. Playwright opens the panel as an extension page, intercepts provider navigation and observes composer input events and submissions. The test exercises approved sending, local-only restoration and credential masking on three provider fixtures, three additional ChatGPT turns with mixed formatting, writing blocks and a manual fallback, invalidated approval, an existing site draft and an unavailable bridge. Mixed fixtures include tables, lists and code. These tests do not exercise the physical side-panel button, browser installation dialogs, the owner's Mac or live provider markup. The separate Node tests simulate browser APIs and DOM layout with jsdom.
+
+### What changed after the first run
+
+- The first security job flagged the pip 25.0.1 installed by the runner's virtual environment. The installer and verification jobs now install pip 26.3.1 before the application packages. The subsequent audit passed without suppressing its original findings.
+- Extra cases exposed restorable email-shaped credentials after line breaks, compound separators and unfamiliar authorization schemes. RC2 expanded credential recognition and added five Python regressions, plus browser assertions for form input, sent content and restored text. The detector stayed frozen during the external evaluation.
+- A workflow syntax error was corrected before the RC2 reruns. The earlier Linux [RC2 checks](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51199856581) covered the same product code with 106 Python tests. The final suite added three external data validation tests.
+
+### Audit scope
+
+The Linux security job audited the constrained core environment, including pip. The default Fast installer uses current compatible indirect dependencies. pip-audit found no known vulnerabilities in the auditable Fast environment packages on Linux. npm audit reported zero findings. The spaCy small and large 3.8.0 model wheels have pinned hashes but lack PyPI advisory coverage. Hash verification is not a model audit. The separately reviewed optional dashboard environment reported a moderate Pillow 13.0.0 advisory. See [SECURITY.md](SECURITY.md). No critical issue was identified in the reviewed scope. Host operating systems, browser binaries and all possible transitive versions were not independently audited. No security certification or production approval is implied.
+
+### Supplemental credential check
+
+In a separate Linux Rules only run, all 1,575 generated assignments kept the synthetic value out of the preview, mapping and restored text while restoring an unrelated name. This is a combinatorial regression check of common fields, not a sample of real secrets. Reproduce from the source root.
+
+```bash
+python - <<'PY'
+from itertools import product
+from privacyshield.bridge import scan
+from privacyshield.engine import RulesOnly, restore_text
+
+fields = ["password", "Temporary Password", "pwd", "passphrase", "pass code", "Token",
+          "Client Secret", "refresh_token", "API_KEY", "OTP", "Login code", "Authorization",
+          "session_id", "authentication key", "ＧＩＴ＿ＰＡＳＳＷＯＲＤ"]
+separators = [": ", "=", " is ", " is: ", " was = ", ":\n", "=\r\n\t"]
+values = ["alex@example.org", "202-555-0123", "Morgan", "123456", "Fictitious_Secret!"]
+for count, (label, sep, q, val) in enumerate(product(fields, separators, ["", "'", '"'], values), 1):
+    source = "Name: Quinn Adams\n" + label + sep + q + val + q
+    data = scan(source, RulesOnly(), True)
+    result = restore_text(data["preview"], data["mapping"])
+    if any(val in s for s in [data["preview"], result, *data["mapping"].values()]) or "Quinn Adams" not in result:
+        raise SystemExit(f"Unexpected credential result at case {count}")
+print(count, "combinations passed")
+PY
+```
+
+## External synthetic results
+
+| Mode | Exact cases / 1,007 | Precision | Recall | F1 | Character recall | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rules only | 207 | 89.5% | 11.8% | 20.8% | 14.5% | 0.239 |
+| Fast | 397 | 53.2% | 41.5% | 46.6% | 58.1% | 3.985 |
+| Advanced | 459 | 58.3% | 49.5% | 53.5% | 62.4% | 4.377 |
+| Maximum protection | 428 | 50.3% | 47.1% | 48.7% | 68.5% | 8.218 |
+
+Each mode saw the same [Presidio Research cohort](EXTERNAL_EVALUATION.md). Times cover inference and scoring after model loading on the hosted Linux runner. Exact recall counts correct boundaries and labels. Character recall measures how many annotated characters were covered by any detection. Both can differ from whether a reader can identify a person.
+
+### Exact matches by category
+
+| Category | Labeled spans | Rules only | Fast | Advanced | Maximum protection |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PERSON | 674 | 21 | 382 | 513 | 446 |
+| EMAIL | 36 | 36 | 36 | 36 | 36 |
+| PHONE | 70 | 13 | 13 | 13 | 13 |
+| SSN | 16 | 16 | 16 | 16 | 16 |
+| ORG | 175 | 0 | 60 | 74 | 81 |
+| LOCATION | 301 | 0 | 157 | 168 | 182 |
+| CARD | 136 | 126 | 126 | 126 | 126 |
+| IP_ADDRESS | 14 | 14 | 14 | 14 | 14 |
+| ADDRESS | 523 | 3 | 3 | 3 | 3 |
+
+**Release decision** — Keep this build private for testing. Fast covered 16,314 of 28,097 sensitive characters and matched 807 of 1,945 expected spans exactly. All modes missed the exact boundaries or category of most street addresses and phones. Some of these formats fall outside the English and US-oriented rules. Even the highest character coverage (68.5%) leaves substantial information unmasked. Advanced achieved the highest exact recall (49.5%). “Maximum protection” describes combining both models. It cannot guarantee complete redaction.
+
+The external dataset does not measure password, API key, private key or birth date detection. Some other categories have fewer than 20 examples. The templates are correlated, and upstream labels were not independently relabeled. These are descriptive sample results. They do not support a population-wide accuracy claim or satisfy the proposed high-risk evaluation targets. Future improvements need a fresh held-out dataset.
 
 ## Synthetic detection results
 
-Cells show the number of cases with an exact match for every span and category. These development and regression examples have informed previous changes. There is no independent production dataset in this distribution.
+Cells show the number of cases with an exact match for every span and category. These examples informed prior development. Compare them with the separately authored synthetic results above. Neither corpus represents production traffic.
 
 | Mode | Development / 50 | Tuned validation / 30 | Credentials / 24 | Challenge / 30 |
 | --- | ---: | ---: | ---: | ---: |
@@ -34,7 +97,7 @@ Cells show the number of cases with an exact match for every span and category. 
 | Advanced | 49 | 28 | 24 | 29 |
 | Maximum protection | 50 | 29 | 22 | 29 |
 
-The credentials suite includes positive and negative examples across several categories. Fast and Maximum each found 23 annotated spans with two extra detections. Advanced and Rules only found 23 with no extras. These are small synthetic samples. On the challenge, Advanced missed one span, Rules only missed six, and Fast and Maximum had one extra each. In one run, Fast averaged 3.66 ms per credentials case after model warmup. This excludes installation, loading, network and website rendering. Performance varies by input and machine.
+The credentials suite includes positive and negative examples across several categories. Fast and Maximum each found 23 annotated spans with two extra detections. Advanced and Rules only found 23 with no extras. These are small synthetic samples. On the challenge, Advanced missed one span, Rules only missed six, and Fast and Maximum had one extra each. In the hosted Linux run, Fast averaged 2.28 ms per credentials case after model warmup. This excludes installation, loading, network and website rendering. Performance varies by input and machine.
 
 ## Reproduce
 
@@ -52,9 +115,9 @@ python -m playwright install chromium
 python browser_tests/e2e.py
 ```
 
-Stop any running bridge before the Chromium test. It uses port 8765, a temporary profile and intercepted provider pages. You can set CHROMIUM to the absolute path of a compatible Chrome for Testing executable. The test loads the panel as an extension page and exercises the top-frame adapter on simulated sites. It does not test the physical side-panel button. A successful browser run is still required before a stable release.
+Stop any running bridge before the Chromium test. It uses port 8765, a temporary profile and intercepted provider pages. You can set CHROMIUM to the absolute path of a compatible Chrome for Testing executable. The test loads the panel as an extension page and exercises the top-frame adapter on simulated sites. It does not test the physical side-panel button. Live provider testing is still outstanding.
 
-For an additional offline benchmark with independently labeled data, see [EXTERNAL_EVALUATION.md](EXTERNAL_EVALUATION.md). Use a frozen local JSONL with text and entities containing zero-based start, exclusive end and category. Run the following with the agreed source revision and expected file digest.
+To reproduce the external evaluation or evaluate another labeled dataset, see [EXTERNAL_EVALUATION.md](EXTERNAL_EVALUATION.md). Use a frozen local JSONL with text and entities containing zero-based start, exclusive end and category. Run the following with the agreed source revision and expected file digest.
 
 ```bash
 python -m privacyshield.external_benchmark external-data/holdout.jsonl --mode Fast --source "$SOURCE_REVISION" --sha256 "$EXPECTED_SHA256"
