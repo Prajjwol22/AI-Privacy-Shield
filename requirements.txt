@@ -1,0 +1,3 @@
+# Chrome extension bridge (Python 3.12)
+cryptography==51.0.1
+spacy==3.8.21

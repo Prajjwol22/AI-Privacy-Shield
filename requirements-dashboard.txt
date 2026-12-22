@@ -1,0 +1,4 @@
+-r requirements.txt
+streamlit==1.69.0
+lxml==6.2.1
+pypdf==6.21.4
