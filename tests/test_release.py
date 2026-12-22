@@ -63,6 +63,42 @@ class Release(unittest.TestCase):
                 self.assertFalse(result["mapping"])
                 self.assertGreater(result["total"], 0)
 
+    def test_email_shaped_auth_values(self):
+        for cue in [
+            "Password:\n", "pass word = ", "Your temporary password is: ",
+            "token was = ", "Authorization: Digest ", "passcode is\n",
+            '"api_key":\r\n  ', "Authentication key is: ", "ＭＦＡ：\n",
+        ]:
+            with self.subTest(cue=cue):
+                for quoted in [True, False]:
+                    secret = "synthetic@example.org"
+                    value = f'"{secret}"' if quoted else secret
+                    result = scan(cue + value, RulesOnly(), True)
+                    self.assertNotIn(secret, json.dumps(result))
+                    self.assertFalse(result["mapping"])
+                    self.assertTrue({"PASSWORD", "API_KEY"} & result["counts"].keys())
+
+    def test_code_shorthand_and_login_codes(self):
+        for label in ["Your login code is", "OTP", "MFA:", "2fa", "sign-in code:", "PIN"]:
+            with self.subTest(label=label):
+                data = scan(label + " 765432", RulesOnly(), True)
+                self.assertNotIn("765432", json.dumps(data))
+                self.assertEqual(data["counts"], {"PASSWORD": 1})
+
+    def test_repeated_wrapped_secret(self):
+        text = 'Email: fictional@example.org\n"password":\n  "fictional@example.org"'
+        result = scan(text, RulesOnly(), True)
+        self.assertNotIn("fictional@example.org", json.dumps(result))
+
+    def test_truncated_assignment_normalization(self):
+        data = scan('pass\u200bword: "', RulesOnly(), True)
+        self.assertEqual(data["mapping"], {})
+
+    def test_multiple_auth_parameters(self):
+        data = scan("Authorization: Digest realm=demo, response=synthetic@example.org", RulesOnly(), True)
+        self.assertNotIn("synthetic@example.org", json.dumps(data))
+        self.assertFalse(data["mapping"])
+
     def test_models_keep_password_email_out_of_map(self):
         for mode in ["Rules only", "Fast", "Advanced", "Maximum protection"]:
             with self.subTest(mode=mode):

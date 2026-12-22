@@ -1,4 +1,6 @@
-# AI Privacy Shield 2.2 RC1 verification
+# AI Privacy Shield 2.2 RC2 verification
+
+RC2 verification is in progress. The results below were recorded for RC1. The first hosted Linux run passed the Chromium scenarios and found advisories in the Python environment's bundled pip 25.0.1 in a separate security job. RC2 updates pip before dependency installation and adds credential regression cases.
 
 **22 December 2026 · Linux x86-64 · Python 3.12.16 · Node 24.24.0**
 
@@ -41,6 +43,7 @@ From a fresh source directory with Python 3.12 and Node 24, use a separate verif
 ```bash
 python3.12 -m venv .venv-tests
 source .venv-tests/bin/activate
+python -m pip install --only-binary=:all: --upgrade pip==26.3.1
 python -m pip install -r requirements-dashboard.txt -r requirements-models.txt playwright==1.66.1
 npm ci --ignore-scripts
 bash verify_local.sh
@@ -61,6 +64,7 @@ For the dashboard, activate the verification environment and run `bash run_local
 
 ```bash
 python3.12 -m venv .venv-audit
+.venv-audit/bin/python -m pip install --only-binary=:all: --upgrade pip==26.3.1
 .venv-audit/bin/python -m pip install pip-audit==2.10.1 bandit==1.9.4
 .venv-audit/bin/pip-audit --path .venv/lib/python3.12/site-packages
 .venv-audit/bin/pip-audit --path .venv-tests/lib/python3.12/site-packages

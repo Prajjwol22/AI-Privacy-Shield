@@ -33,7 +33,7 @@ PY
   cd "$stage"
   git init -q -b main
   git add --force -- .
-  git -c user.name="AI Privacy Shield" -c user.email="release@example.invalid" commit -q -m "Prepare AI Privacy Shield 2.2 release candidate 1"
+  git -c user.name="AI Privacy Shield" -c user.email="release@example.invalid" commit -q -m "Prepare AI Privacy Shield 2.2 release candidate 2"
   if [[ "${1:-}" = "--check" ]]; then
     git ls-files
     exit 0

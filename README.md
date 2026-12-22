@@ -1,6 +1,6 @@
 # AI Privacy Shield
 
-**2.2 release candidate 1** · Chrome Manifest V3 · Local Python engine · English text
+**2.2 release candidate 2** · Chrome Manifest V3 · Local Python engine · English text
 
 Prepare prompts in a Chrome side panel. Review a version with sensitive spans replaced by placeholders. If an assistant echoes those placeholders, restore selected types of information in the panel.
 

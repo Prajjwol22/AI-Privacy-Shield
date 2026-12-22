@@ -13,6 +13,7 @@ if [[ -e .venv || -L .venv ]]; then
   exit 1
 fi
 "$python_bin" -m venv .venv
+.venv/bin/python -m pip install --only-binary=:all: --upgrade pip==26.3.1
 .venv/bin/python -m pip install --only-binary=:all: -r requirements.txt -r requirements-fast.txt
 .venv/bin/python -m pip check
 .venv/bin/python - <<'PY'

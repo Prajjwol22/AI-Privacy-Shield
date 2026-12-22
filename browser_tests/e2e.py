@@ -109,11 +109,16 @@ def main():
                 site.bring_to_front()
                 expect(panel.locator("#target")).to_contain_text(host, timeout=8000)
                 panel.locator("#reversible").check()
-                raw = "Name: Jane Doe\nPassword: fake-secret-777"
+                raw = (
+                    "Name: Jane Doe\nPassword: fake-secret-777\n"
+                    "My temporary password is:\nsynthetic@example.org\nOTP 765432"
+                )
                 panel.locator("#draft").fill(raw)
                 expect(panel.locator("#preview")).to_contain_text("[PERSON_", timeout=12000)
                 expect(panel.locator("#preview")).not_to_contain_text("Jane Doe")
                 expect(panel.locator("#preview")).not_to_contain_text("fake-secret-777")
+                for value in ("synthetic@example.org", "765432"):
+                    expect(panel.locator("#preview")).not_to_contain_text(value)
                 assert site.evaluate("window.edits") == []
                 expect(panel.locator("#send")).to_be_disabled()
                 panel.locator("#approve").check()
@@ -135,7 +140,13 @@ def main():
                     expect(panel.locator("#restored")).to_contain_text(fragment)
                 if host == "chatgpt.com":
                     expect(panel.locator("#restored")).to_contain_text("Writing Jane Doe")
-                assert "Jane Doe" not in site.locator("main").inner_text()
+                edits = site.evaluate("window.edits")
+                assert edits, "Composer input was not observed"
+                for value in ("Jane Doe", "fake-secret-777", "synthetic@example.org", "765432"):
+                    assert all(value not in event for event in edits + sent)
+                    assert value not in site.locator("main").inner_text()
+                    if value != "Jane Doe":
+                        assert value not in panel.locator("#restored").inner_text()
                 print(
                     "PASS",
                     host,

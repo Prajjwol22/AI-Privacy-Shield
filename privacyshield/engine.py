@@ -174,27 +174,31 @@ IPV6_PATTERN = re.compile(r"(?<![\w:])[0-9A-Fa-f:.]{0,45}:[0-9A-Fa-f:.]{1,45}(?!
 # Capture only the value following a known field label. Quotes remain in the output.
 SECRET_VALUE = r"""(?:"((?:\\[^\r\n]|[^"\\\r\n])*)"|'((?:\\[^\r\n]|[^'\\\r\n])*)'|([^\s,;"']+))"""
 PASSWORD_LABEL = (
-    r"password|passwd|pwd|passphrase|passcode|otp|pin|"
+    r"pass[ _-]?word|passwd|pwd|pass[ _-]?phrase|pass[ _-]?code|otp|pin|mfa|2fa|"
     r"one[ _-]?time[ _-]?(?:code|password)|verification[ _-]?code|"
-    r"recovery[ _-]?code|2fa[ _-]?code|mfa[ _-]?code|security[ _-]?code|auth[ _-]?code"
+    r"(?:recovery|backup|login|sign[ _-]?in|2fa|mfa|security|authentication|auth)[ _-]?code"
 )
 TOKEN_LABEL = (
     r"api[ _-]?key|secret|secret[ _-]?access[ _-]?key|session[ _-]?id|"
     r"access[ _-]?token|auth[ _-]?token|secret[ _-]?key|client[ _-]?secret|"
     r"refresh[ _-]?token|session[ _-]?token|authorization|token|"
-    r"auth[ _-]?key|signing[ _-]?key|app[ _-]?key|sessionid|jwt|cookie|secret[ _-]?token"
+    r"authentication[ _-]?(?:key|secret|token)|auth[ _-]?key|signing[ _-]?key|app[ _-]?key|sessionid|jwt|cookie|secret[ _-]?token"
 )
 
 
-def credential_pattern(labels, scheme=""):
-    # Limit prefix lengths to keep long inputs predictable. Handle config,
-    # JSON, HTTP headers and natural-language statements with the same labels.
+def credential_prefix(labels):
+    # Accept JSON/config fields and natural language, including "is:" and
+    # values on a following line. Consume whitespace only once (Python 3.12).
     field = r"(?<![\w-])(?:[a-z0-9]{1,32}[_-]){0,5}(?:" + labels + r")"
     separator = (
-        r"""(?:["']?[ \t]*[:=][ \t]*|[ \t]+(?:is|was)[ \t]+"""
-        r"(?!required\s+(?:before|to|for)\b))"
+        r"""(?:["']?[ \t]*+[:=]\s*+|[ \t]++(?:is|was)\b"""
+        r"(?:[ \t]*+[:=]\s*+|\s++)(?!required\s+(?:before|to|for)\b))"
     )
-    return re.compile("(?i)" + field + separator + scheme + SECRET_VALUE)
+    return "(?i)" + field + separator
+
+
+def credential_pattern(labels, scheme=""):
+    return re.compile(credential_prefix(labels) + scheme + SECRET_VALUE)
 
 
 PASSWORD_PATTERN = credential_pattern(PASSWORD_LABEL)
@@ -227,14 +231,15 @@ AWS_KEY_PATTERN = re.compile(r"(?<![A-Za-z0-9])(?:AKIA|ASIA)[A-Z0-9]{16}(?![A-Za
 EXTRA_SECRETS = (
     ("API_KEY", re.compile(r"(?i)(?<![\w-])(?:[a-z][a-z0-9+.-]{0,31}://)[^\s/@:]+:([^\s/@]+)@")),
     ("API_KEY", re.compile(r"(?<![\w-])(eyJ[\w-]{6,}\.[\w-]{4,}\.[\w-]{4,})(?![\w-])")),
-    (
-        "PASSWORD",
-        re.compile(
-            r"""(?i)(?<![\w-])(?:[a-z0-9]{1,32}[_-]){0,5}(?:"""
-            + PASSWORD_LABEL
-            + r""")["']?[ \t]*(?:[:=][ \t]*|[ \t]+(?:is|was)[ \t]+(?!required\s+(?:before|to|for)\b))([^\s"'][^\r\n]*)"""
-        ),
-    ),
+    ("PASSWORD", re.compile(credential_prefix(PASSWORD_LABEL) + r"""([^\s"'][^\r\n]*)""")),
+    # Unknown authorization schemes and comma-separated credentials must
+    # not leave a second field available for restoration as an email or name.
+    ("API_KEY", re.compile(credential_prefix(TOKEN_LABEL)
+                           + r"""(?:(?:Bearer|Basic)[ \t]++)?+([^\s"'][^\r\n]*)""")),
+    ("PASSWORD", re.compile(
+        r"(?i)\b(?:otp|pin|mfa|2fa|(?:login|verification|security|auth|one[ -]time)[ -]code)"
+        r"[ \t]++([0-9](?:[ -]?[0-9]){3,11})(?!\d)"
+    )),
     ("API_KEY", re.compile(r"(?i)\b(?:cookie|set-cookie)[ \t]*:[ \t]*([^\r\n]+)")),
     (
         "API_KEY",
@@ -288,7 +293,7 @@ def credential_spans(text):
     for category, pattern in (("PASSWORD", PASSWORD_PATTERN), ("API_KEY", API_KEY_PATTERN)):
         prefix = pattern.pattern[: pattern.pattern.index(SECRET_VALUE)]
         for match in re.finditer(prefix + r"""(["'])([^\r\n]*)""", text):
-            if pattern.match(text, match.start()) is None:
+            if match[2] and pattern.match(text, match.start()) is None:
                 yield match.start(2), match.end(2), category
     for match in BEARER_PATTERN.finditer(text):
         yield match.start(1), match.end(1), "API_KEY"
