@@ -1,0 +1,12 @@
+[server]
+address = "127.0.0.1"
+maxUploadSize = 5
+enableXsrfProtection = true
+enableCORS = true
+headless = true
+[browser]
+gatherUsageStats = false
+[client]
+showErrorDetails = "none"
+[theme]
+primaryColor = "#087c70"
