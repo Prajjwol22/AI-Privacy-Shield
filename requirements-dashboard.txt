@@ -2,3 +2,4 @@
 streamlit==1.69.0
 lxml==6.2.1
 pypdf==6.21.4
+pywin32==311; sys_platform == "win32"

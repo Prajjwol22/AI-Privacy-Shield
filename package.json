@@ -1,7 +1,7 @@
 {
   "name": "ai-privacy-shield-tests",
   "private": true,
-  "version": "2.2.0-rc.2",
+  "version": "2.3.0-rc.1",
   "scripts": {
     "test": "node --test browser_tests/*.test.cjs"
   },

@@ -119,7 +119,7 @@ async function connect() {
   } catch {
     key = null;
     connection(
-      "Cannot connect. Start the 2.2 bridge and enter its new token.",
+      "Cannot connect. Start the 2.3 bridge and enter its new token.",
       true,
     );
   } finally {

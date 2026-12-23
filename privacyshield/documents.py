@@ -146,11 +146,36 @@ def _worker_limits(resource, system):
     return True
 
 
+def _windows_limits(job_api, process):
+    """Constrain the parser before it reads any input. Keep the handle alive."""
+    job = job_api.CreateJobObject(None, None)
+    kind = job_api.JobObjectExtendedLimitInformation
+    info = job_api.QueryInformationJobObject(job, kind)
+    basic = info["BasicLimitInformation"]
+    basic["LimitFlags"] |= (
+        job_api.JOB_OBJECT_LIMIT_PROCESS_MEMORY | job_api.JOB_OBJECT_LIMIT_PROCESS_TIME
+    )
+    basic["PerProcessUserTimeLimit"] = 15 * 10_000_000  # 100 ns ticks
+    info["ProcessMemoryLimit"] = 768 * 1024 * 1024
+    job_api.SetInformationJobObject(job, kind, info)
+    job_api.AssignProcessToJobObject(job, process)
+    return job
+
+
+def _configure_worker():
+    if sys.platform == "win32":
+        import win32api
+        import win32job
+
+        return _windows_limits(win32job, win32api.GetCurrentProcess())
+    import resource
+
+    return _worker_limits(resource, platform.system())
+
+
 if __name__ == "__main__":
     try:
-        import resource
-
-        _worker_limits(resource, platform.system())
+        worker_guard = _configure_worker()
         sys.stdout.buffer.write(
             _extract(sys.argv[1], sys.stdin.buffer.read(MAX_BYTES + 1)).encode("utf-8")
         )

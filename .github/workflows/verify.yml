@@ -1,5 +1,11 @@
 name: Release checks
-on: [workflow_dispatch]
+on:
+  workflow_dispatch:
+  push:
+    branches: [platform-support, main]
+    paths-ignore: ["**.md", "RELEASE.json", "LICENSE"]
+env:
+  PYTHONUTF8: "1"
 permissions:
   contents: read
 jobs:
@@ -7,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15]
+        os: [windows-2025, ubuntu-latest, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -22,16 +28,35 @@ jobs:
           node-version: "24"
       - run: npm ci --ignore-scripts
       - run: npm audit --audit-level=high
-      - run: bash install_on_mac.command
+      - if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          call install_on_windows.bat || exit /b 1
+          call run_extension.bat --check || exit /b 1
+          call install_on_windows.bat
+          if not errorlevel 1 exit /b 1
+          exit /b 0
+      - if: runner.os == 'Linux'
+        run: bash install.sh
+      - if: runner.os == 'macOS'
+        run: bash install_on_mac.command
+      - if: runner.os != 'Windows'
+        run: bash run_extension.sh --help
       - run: "python -m pip install --only-binary=:all: --upgrade pip==26.3.1"
       - run: python -m pip install -r requirements-dashboard.txt -r requirements-models.txt playwright==1.66.1
       - run: bash verify_local.sh
+        shell: bash
       - run: python -m playwright install --with-deps chromium
       - run: python browser_tests/e2e.py
       - name: Audit the isolated Fast installation
+        shell: bash
         run: |
           python -m pip install pip-audit==2.10.1
-          pip-audit --path .venv/lib/python3.12/site-packages
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            pip-audit --path .venv/Lib/site-packages
+          else
+            pip-audit --path .venv/lib/python3.12/site-packages
+          fi
       - name: Measure external synthetic data on the frozen detector
         if: runner.os == 'Linux'
         run: |

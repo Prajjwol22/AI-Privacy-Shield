@@ -107,7 +107,7 @@ st.markdown(
     '<div class="ps-hero"><h1>AI Privacy Shield</h1><p>Review and remove sensitive values before sharing text with an AI service.</p></div>',
     unsafe_allow_html=True,
 )
-st.caption("2.2 release candidate · Review all output. Detection can miss sensitive details.")
+st.caption("2.3 release candidate · Review all output. Detection can miss sensitive details.")
 protect, restore, lab = st.tabs(["Protect", "Restore", "Evaluation lab"])
 
 with protect:
