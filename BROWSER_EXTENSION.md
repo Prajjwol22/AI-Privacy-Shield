@@ -27,7 +27,7 @@ These are heuristics. Content may be hidden, virtualized, localized, still strea
 ## Troubleshooting
 
 - **Receiving end does not exist** usually calls for refreshing the AI tab after loading or updating the extension. Inspect its draft and chat history before retrying. No automatic retries are attempted.
-- **Cannot connect** may indicate an old bridge, a mismatched key or an occupied port. Use the matching 2.2 files, stop the old process, restart and pair again. The v2 protocol rejects plaintext requests from earlier panels.
+- **Cannot connect** may indicate an old bridge, a mismatched key or an occupied port. Use the matching 2.3 files, stop the old process, restart and pair again. The v2 protocol rejects plaintext requests from earlier panels.
 - **Composer missing or ambiguous** can indicate changed markup or multiple editors. If the page has no pending send or draft, use **Copy reviewed protected text** after approval. Manual paste is outside automatic checks. Use pasted-response restoration for this path.
 - **No matching response** can mean the website reloaded, the model altered placeholders or the layout is unsupported. Paste the desired reply into the panel's manual restoration field while the mapping is available.
 - **Scan failed** blocks sending. Check that the bridge is running, verify the model installation, remove any accidentally pasted pairing key and split long input. Start a fresh session after 100,000 authenticated requests.

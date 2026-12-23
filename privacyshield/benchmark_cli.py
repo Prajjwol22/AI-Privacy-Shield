@@ -12,7 +12,7 @@ def suites():
         "Development": EVALUATION_CASES,
         "Previously tuned validation": VALIDATION_CASES,
         "Credentials": CREDENTIAL_CASES,
-        "New challenge (synthetic)": json.loads((ROOT / "benchmarks/challenge.json").read_text()),
+        "New challenge (synthetic)": json.loads((ROOT / "benchmarks/challenge.json").read_text(encoding="utf-8")),
     }
 
 
