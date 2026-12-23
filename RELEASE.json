@@ -13,7 +13,7 @@
   "benchmarks/challenge.json": "3478f43107125bde9deeb7f0c923d08397c25ceff737779f7c31fb9fb884729a",
   "browser_tests/adapter.test.cjs": "de9eff4fe711422291e12ab2dcc9c15cb3a29a257b475c6f55df79bc4bb03382",
   "browser_tests/e2e.py": "07e163fab6476890257095096829f4dba1990a4dcbbd354a803eca94b292c266",
-  "browser_tests/integration.test.cjs": "7f5ace4145c159b7f085fe81530c90509cd4073efe005539f3c6cd808401d5ce",
+  "browser_tests/integration.test.cjs": "aea39eb9bbff630d3b9c96b2cb09217c5de19aa40c37129f1590f765255914ac",
   "browser_tests/logic.test.cjs": "3d5b2e21e738004d75adf431c2ad6be3419704be618b488b9b1a22de8d02a4bf",
   "constraints-linux-py312.txt": "8312896dd35272dee5e59b8bfeead71a1bac0a2a4ff94a33f60e7c43a88cc9fa",
   "extension/adapter.js": "148df5551dad9fc091fc535cc9a78eca4c42b58d9105e7414b9451c1b078b540",

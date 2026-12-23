@@ -3,6 +3,7 @@ const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs"),
   path = require("node:path");
+const { createInterface } = require("node:readline");
 const { spawn } = require("node:child_process");
 const { JSDOM } = require("jsdom");
 const wire = require("../extension/transport.js");
@@ -48,16 +49,43 @@ before(async () => {
         "import secrets",
         "key=secrets.token_urlsafe(32)",
         'server=Bridge(("127.0.0.1",0),key,RulesOnly(),"Rules only")',
-        "print(server.server_port,key)",
+        // Force the startup line across writes, as an unbuffered pipe can do.
+        "import time",
+        'print(server.server_port, end=" ", flush=True)',
+        "time.sleep(0.05)",
+        "print(key, flush=True)",
         "server.serve_forever()",
       ].join("\n"),
     ],
     { cwd: root },
   );
-  bridge.stdout.once("data", (d) => {
-    [port, token] = String(d).trim().split(" ");
-  });
-  await until(() => !!token, "Bridge failed to start");
+  // A pipe chunk need not contain the entire line. Never log a pairing key.
+  const reader = createInterface({ input: bridge.stdout, crlfDelay: Infinity });
+  try {
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(
+        () => reject(Error("Bridge startup timed out")),
+        20000,
+      );
+      const done = (error) => {
+        clearTimeout(timer);
+        if (error) reject(error);
+        else resolve();
+      };
+      bridge.once("error", () => done(Error("Could not launch Python")));
+      bridge.once("close", (code) =>
+        done(Error(`Bridge exited with code ${code}`)),
+      );
+      reader.once("line", (line) => {
+        const match = /^(\d{1,5}) ([\w-]{43})$/.exec(line);
+        if (!match) return done(Error("Invalid bridge startup line"));
+        [, port, token] = match;
+        done();
+      });
+    });
+  } finally {
+    reader.close();
+  }
 });
 after(() => bridge?.kill());
 const local = (url, options) =>
