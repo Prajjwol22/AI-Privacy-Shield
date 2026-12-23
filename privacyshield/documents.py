@@ -4,6 +4,7 @@ import io
 import platform
 import subprocess
 import sys
+import uuid
 import zipfile
 from pathlib import Path, PurePosixPath
 from .engine import validate_text, MAX_TEXT
@@ -148,7 +149,8 @@ def _worker_limits(resource, system):
 
 def _windows_limits(job_api, process):
     """Constrain the parser before it reads any input. Keep the handle alive."""
-    job = job_api.CreateJobObject(None, None)
+    # pywin32 requires a string for the job name. Use a fresh name per worker.
+    job = job_api.CreateJobObject(None, "PrivacyShield-" + uuid.uuid4().hex)
     kind = job_api.JobObjectExtendedLimitInformation
     info = job_api.QueryInformationJobObject(job, kind)
     basic = info["BasicLimitInformation"]
