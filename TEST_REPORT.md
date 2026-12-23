@@ -1,8 +1,40 @@
-# AI Privacy Shield 2.2 RC2 verification
+# AI Privacy Shield 2.3 RC1 verification
+
+[Cross-platform run](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51251056927) · [Tested source](https://github.com/Prajjwol22/AI-Privacy-Shield/commit/e156a5e103f238ff670f53e4b1846aef3dab2b50) · [Workflow](.github/workflows/verify.yml)
+
+The platform update changes installation, startup and document processing. It does not change the detection model, restoration policy or browser permissions. Retain the same precautions as for 2.2. Use synthetic data and review all output.
+
+## Platform checks
+
+| Hosted runner | Python | Node | Chromium scenarios |
+| --- | ---: | ---: | ---: |
+| [Windows Server 2025 x64](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51251056927/job/158310295128) | 114 passed | 52 passed | 9 passed |
+| [Ubuntu](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51251056927/job/158310295283) | 114 passed | 52 passed | 9 passed |
+| [macOS 26](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51251056927/job/158310295252) | Queued at report time | Queued | Queued |
+
+Windows ran the batch installer, checked the launcher with `--check` and confirmed that a second install refuses to overwrite the environment. Ubuntu used the Bash installer. Both ran the Fast model self-check and the complete document suite.
+
+In the [initial macOS check](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51250546411/job/158308604633) the installer, model check and 114 Python tests passed. Six Node integration cases failed in their shared startup hook. The harness now waits for a complete line from the local bridge and deliberately splits startup output across writes to exercise that path.
+
+The browser scenarios load the unpacked extension in headless Chromium and exercise simulated provider interfaces through the panel page. They do not test the physical Chrome side panel, real user accounts or live site changes. The Windows runner uses a server OS. It cannot verify Windows 11 Explorer double-click behavior, SmartScreen or every managed machine policy.
+
+### Windows document processing
+
+The [first Windows run](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51249864740/job/158306339602) exposed four PDF and DOCX failures. The Windows binding requires a string for a job name. A separate [worker check](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51250418255) confirmed all 16 document tests passed after assigning a unique name. The full suite now also checks CPU and memory limits inside a child process and verifies that failed job creation, configuration or assignment stops the worker.
+
+### Scope and reproduction
+
+The [Linux security job](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51251056927/job/158310294731) found six low and zero medium or high severity Bandit findings, and no known advisories for the audited core dependencies. The optional dashboard has a separate dependency set. See [SECURITY.md](SECURITY.md) for coverage limits. No claim of complete vulnerability coverage follows from these checks.
+
+Use the workflow's **Run workflow** button for a fresh run. For local reproduction use Python 3.12, Node 24 and the verification commands below in a Bash shell. Windows contributors can use Git Bash with `source .venv-tests/Scripts/activate`, `py -3.12` for environment creation and `export PYTHONUTF8=1`. Install the dashboard requirements to include the parser dependencies. The standard Chrome setup intentionally omits them.
+
+---
+
+## Historical baseline for 2.2 RC2
 
 **22 December 2026** · [Release checks #4](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51200507776) · [tested source](https://github.com/Prajjwol22/AI-Privacy-Shield/commit/28454342ed0a27d8502e5d6ecf8953c6c5a809ba)
 
-This is a private evaluation build. A passing test cannot tell whether an arbitrary prompt is safe to send. The independent synthetic benchmark below shows why manual review is necessary.
+These results describe the earlier 2.2 RC2 build. A passing test cannot tell whether an arbitrary prompt is safe to send. The independent synthetic benchmark below shows why manual review is necessary.
 
 ## Verification results
 
@@ -18,7 +50,7 @@ This is a private evaluation build. A passing test cannot tell whether an arbitr
 | Dependency review | See scope below | npm audit, pip-audit 2.10.1 and pinned model hashes |
 | Live providers | Unverified | No prompt submitted to a live ChatGPT, Gemini or Claude account. No real customer text used |
 
-[Linux](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51200507776/job/158142101480) used Ubuntu 26.04.1, Python 3.12.16, spaCy 3.8.21, Node 24.24.0, Playwright 1.66.1 and Chrome for Testing 161.0.8219.4. [The security job](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51200507776/job/158142101503) ran separately on Ubuntu. The [macOS 15 job](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51200507776/job/158142100859) was still waiting for a hosted runner at packaging. Counts above apply to Linux.
+[Linux](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51200507776/job/158142101480) used Ubuntu 26.04.1, Python 3.12.16, spaCy 3.8.21, Node 24.24.0, Playwright 1.66.1 and Chrome for Testing 161.0.8219.4. [The security job](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51200507776/job/158142101503) ran separately on Ubuntu. The [macOS 15 job](https://github.com/Prajjwol22/AI-Privacy-Shield/actions/runs/51200507776/job/158142100859) was cancelled before execution. The 2.2 counts apply to Linux.
 
 The initial Linux workspace could not launch Chromium. GitHub-hosted runners provided browser coverage. Playwright opens the panel as an extension page, intercepts provider navigation and observes composer input events and submissions. The test exercises approved sending, local-only restoration and credential masking on three provider fixtures, three additional ChatGPT turns with mixed formatting, writing blocks and a manual fallback, invalidated approval, an existing site draft and an unavailable bridge. Mixed fixtures include tables, lists and code. These tests do not exercise the physical side-panel button, browser installation dialogs, the owner's Mac or live provider markup. The separate Node tests simulate browser APIs and DOM layout with jsdom.
 
@@ -82,7 +114,7 @@ Each mode saw the same [Presidio Research cohort](EXTERNAL_EVALUATION.md). Times
 | IP_ADDRESS | 14 | 14 | 14 | 14 | 14 |
 | ADDRESS | 523 | 3 | 3 | 3 | 3 |
 
-**Release decision** — Keep this build private for testing. Fast covered 16,314 of 28,097 sensitive characters and matched 807 of 1,945 expected spans exactly. All modes missed the exact boundaries or category of most street addresses and phones. Some of these formats fall outside the English and US-oriented rules. Even the highest character coverage (68.5%) leaves substantial information unmasked. Advanced achieved the highest exact recall (49.5%). “Maximum protection” describes combining both models. It cannot guarantee complete redaction.
+**2.2 assessment** — Use synthetic data only. Fast covered 16,314 of 28,097 sensitive characters and matched 807 of 1,945 expected spans exactly. All modes missed the exact boundaries or category of most street addresses and phones. Some of these formats fall outside the English and US-oriented rules. Even the highest character coverage (68.5%) leaves substantial information unmasked. Advanced achieved the highest exact recall (49.5%). “Maximum protection” describes combining both models. It cannot guarantee complete redaction.
 
 The external dataset does not measure password, API key, private key or birth date detection. Some other categories have fewer than 20 examples. The templates are correlated, and upstream labels were not independently relabeled. These are descriptive sample results. They do not support a population-wide accuracy claim or satisfy the proposed high-risk evaluation targets. Future improvements need a fresh held-out dataset.
 
@@ -134,4 +166,4 @@ python3.12 -m venv .venv-audit
 .venv-audit/bin/bandit -r privacyshield app.py
 ```
 
-The audit commands expect the default .venv from the installer and the verification environment above. Bandit exits nonzero when reporting low-severity findings. Review every advisory, skipped package and result before publishing. The optional workflow runs only when started manually.
+The audit commands expect the default .venv from the installer and the verification environment above. Bandit exits nonzero when reporting low-severity findings. Review every advisory, skipped package and result before publishing. The 2.3 workflow now runs on code pushes to main or platform-support and can also be dispatched manually.
